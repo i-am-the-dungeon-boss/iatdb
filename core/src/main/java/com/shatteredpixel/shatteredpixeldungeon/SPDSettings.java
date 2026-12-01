@@ -549,6 +549,15 @@ public class SPDSettings extends GameSettings {
 		return false;
 	}
 
+	public static void musicVol(int value) {
+		Music.INSTANCE.volume(value * value / 100f);
+		put(KEY_MUSIC_VOL, value);
+	}
+
+	public static int musicVol() {
+		return getInt(KEY_MUSIC_VOL, 10, 0, 10);
+	}
+
 	public static void soundFx(boolean value) {
 		Sample.INSTANCE.enable(value);
 		put(KEY_SOUND_FX, value);
@@ -574,6 +583,14 @@ public class SPDSettings extends GameSettings {
 
 	public static boolean ignoreSilentMode() {
 		return getBoolean(KEY_IGNORE_SILENT, false);
+	}
+
+	public static void playMusicInBackground(boolean value) {
+		put(KEY_MUSIC_BG, value);
+	}
+
+	public static boolean playMusicInBackground() {
+		return getBoolean(KEY_MUSIC_BG, true);
 	}
 
 	// Languages

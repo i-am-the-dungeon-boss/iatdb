@@ -56,11 +56,6 @@ public enum Music {
 
 	public synchronized void play(String assetName, boolean looping) {
 
-		if (!enabled) {
-			stop();
-			return;
-		}
-
 		//iOS cannot play ogg, so we use an mp3 alternative instead
 		if (assetName != null && DeviceCompat.isiOS()) {
 			assetName = assetName.replace(".ogg", ".mp3");
@@ -87,11 +82,6 @@ public enum Music {
 	}
 
 	public synchronized void playTracks(String[] tracks, float[] chances, boolean shuffle) {
-
-		if (!enabled) {
-			stop();
-			return;
-		}
 
 		if (tracks == null || tracks.length == 0 || tracks.length != chances.length) {
 			stop();
@@ -264,11 +254,10 @@ public enum Music {
 
 	public synchronized void resume() {
 		paused = false;
-		if (!enabled || player == null) {
-			return;
+		if (player != null) {
+			player.play();
+			player.setLooping(looping);
 		}
-		player.play();
-		player.setLooping(looping);
 	}
 
 	public synchronized void stop() {
@@ -299,11 +288,9 @@ public enum Music {
 
 	public synchronized void enable(boolean value) {
 		enabled = value;
-		if (!value) {
-			// Also drop a paused player. resume() and the platform audio
-			// backend both start a paused player without checking enabled.
+		if (isPlaying() && !value) {
 			stop();
-		} else if (!isPlaying()) {
+		} else if (!isPlaying() && value) {
 			if (trackList != null) {
 				playTracks(trackList, trackChances, shuffle);
 			} else if (lastPlayed != null) {
