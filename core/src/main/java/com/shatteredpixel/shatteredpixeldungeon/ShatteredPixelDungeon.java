@@ -67,8 +67,8 @@ public class ShatteredPixelDungeon extends Game {
 		updateSystemUI();
 		SPDAction.loadBindings();
 
-		Music.INSTANCE.enable(SPDSettings.music());
-		Music.INSTANCE.volume(SPDSettings.musicVol() * SPDSettings.musicVol() / 100f);
+		// Music stays off, including for installs that saved music=true.
+		Music.INSTANCE.enable(false);
 		Sample.INSTANCE.enable(SPDSettings.soundFx());
 		Sample.INSTANCE.volume(SPDSettings.SFXVol() * SPDSettings.SFXVol() / 100f);
 

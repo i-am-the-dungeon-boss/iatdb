@@ -540,21 +540,13 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_MUSIC_BG = "music_bg";
 
 	public static void music(boolean value) {
-		Music.INSTANCE.enable(value);
-		put(KEY_MUSIC, value);
+		// The argument is ignored. Music cannot be turned back on.
+		Music.INSTANCE.enable(false);
 	}
 
 	public static boolean music() {
-		return getBoolean(KEY_MUSIC, true);
-	}
-
-	public static void musicVol(int value) {
-		Music.INSTANCE.volume(value * value / 100f);
-		put(KEY_MUSIC_VOL, value);
-	}
-
-	public static int musicVol() {
-		return getInt(KEY_MUSIC_VOL, 10, 0, 10);
+		// KEY_MUSIC from older installs is ignored.
+		return false;
 	}
 
 	public static void soundFx(boolean value) {
@@ -582,14 +574,6 @@ public class SPDSettings extends GameSettings {
 
 	public static boolean ignoreSilentMode() {
 		return getBoolean(KEY_IGNORE_SILENT, false);
-	}
-
-	public static void playMusicInBackground(boolean value) {
-		put(KEY_MUSIC_BG, value);
-	}
-
-	public static boolean playMusicInBackground() {
-		return getBoolean(KEY_MUSIC_BG, true);
 	}
 
 	// Languages

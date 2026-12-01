@@ -960,14 +960,10 @@ public class WndSettings extends WndTabbed {
 
 		RenderedTextBlock title;
 		ColorBlock sep1;
-		OptionSlider optMusic;
-		CheckBox chkMusicMute;
-		ColorBlock sep2;
 		OptionSlider optSFX;
 		CheckBox chkMuteSFX;
 		ColorBlock sep3;
 		CheckBox chkIgnoreSilent;
-		CheckBox chkMusicBG;
 
 		@Override
 		protected void createChildren() {
@@ -977,28 +973,6 @@ public class WndSettings extends WndTabbed {
 
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
-
-			optMusic = new OptionSlider(Messages.get(this, "music_vol"), "0", "10", 0, 10) {
-				@Override
-				protected void onChange() {
-					SPDSettings.musicVol(getSelectedValue());
-				}
-			};
-			optMusic.setSelectedValue(SPDSettings.musicVol());
-			add(optMusic);
-
-			chkMusicMute = new CheckBox(Messages.get(this, "music_mute")) {
-				@Override
-				protected void onClick() {
-					super.onClick();
-					SPDSettings.music(!checked());
-				}
-			};
-			chkMusicMute.checked(!SPDSettings.music());
-			add(chkMusicMute);
-
-			sep2 = new ColorBlock(1, 1, 0xFF000000);
-			add(sep2);
 
 			optSFX = new OptionSlider(Messages.get(this, "sfx_vol"), "0", "10", 0, 10) {
 				@Override
@@ -1044,21 +1018,6 @@ public class WndSettings extends WndTabbed {
 				};
 				chkIgnoreSilent.checked(SPDSettings.ignoreSilentMode());
 				add(chkIgnoreSilent);
-
-			} else if (DeviceCompat.isDesktop()) {
-
-				sep3 = new ColorBlock(1, 1, 0xFF000000);
-				add(sep3);
-
-				chkMusicBG = new CheckBox(Messages.get(this, "music_bg")) {
-					@Override
-					protected void onClick() {
-						super.onClick();
-						SPDSettings.playMusicInBackground(checked());
-					}
-				};
-				chkMusicBG.checked(SPDSettings.playMusicInBackground());
-				add(chkMusicBG);
 			}
 		}
 
@@ -1068,26 +1027,8 @@ public class WndSettings extends WndTabbed {
 			sep1.size(width, 1);
 			sep1.y = title.bottom() + 3 * GAP;
 
-			if (width > 200) {
-				optMusic.setRect(0, sep1.y + 1 + GAP, width / 2 - 1, SLIDER_HEIGHT);
-				chkMusicMute.setRect(0, optMusic.bottom() + GAP, width / 2 - 1, BTN_HEIGHT);
-
-				sep2.size(width, 1);
-				sep2.y = sep1.y; // just have them overlap
-
-				optSFX.setRect(optMusic.right() + 2, sep2.y + 1 + GAP, width / 2 - 1, SLIDER_HEIGHT);
-				chkMuteSFX.setRect(chkMusicMute.right() + 2, optSFX.bottom() + GAP, width / 2 - 1, BTN_HEIGHT);
-
-			} else {
-				optMusic.setRect(0, sep1.y + 1 + GAP, width, SLIDER_HEIGHT);
-				chkMusicMute.setRect(0, optMusic.bottom() + GAP, width, BTN_HEIGHT);
-
-				sep2.size(width, 1);
-				sep2.y = chkMusicMute.bottom() + GAP;
-
-				optSFX.setRect(0, sep2.y + 1 + GAP, width, SLIDER_HEIGHT);
-				chkMuteSFX.setRect(0, optSFX.bottom() + GAP, width, BTN_HEIGHT);
-			}
+			optSFX.setRect(0, sep1.y + 1 + GAP, width, SLIDER_HEIGHT);
+			chkMuteSFX.setRect(0, optSFX.bottom() + GAP, width, BTN_HEIGHT);
 
 			height = chkMuteSFX.bottom();
 
@@ -1097,12 +1038,6 @@ public class WndSettings extends WndTabbed {
 
 				chkIgnoreSilent.setRect(0, sep3.y + 1 + GAP, width, BTN_HEIGHT);
 				height = chkIgnoreSilent.bottom();
-			} else if (chkMusicBG != null) {
-				sep3.size(width, 1);
-				sep3.y = chkMuteSFX.bottom() + GAP;
-
-				chkMusicBG.setRect(0, sep3.y + 1 + GAP, width, BTN_HEIGHT);
-				height = chkMusicBG.bottom();
 			}
 		}
 

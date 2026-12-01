@@ -27,7 +27,6 @@ package com.shatteredpixel.shatteredpixeldungeon.desktop;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Window;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3WindowListener;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
-import com.watabou.noosa.audio.Music;
 
 public class DesktopWindowListener implements Lwjgl3WindowListener {
 
@@ -48,15 +47,9 @@ public class DesktopWindowListener implements Lwjgl3WindowListener {
 	}
 
 	public void focusLost() {
-		if (!SPDSettings.playMusicInBackground()) {
-			Music.INSTANCE.pause();
-		}
 	}
 
 	public void focusGained() {
-		if (!SPDSettings.playMusicInBackground()) {
-			Music.INSTANCE.resume();
-		}
 	}
 
 	public boolean closeRequested() {
