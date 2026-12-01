@@ -540,12 +540,13 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_MUSIC_BG = "music_bg";
 
 	public static void music(boolean value) {
-		Music.INSTANCE.enable(value);
-		put(KEY_MUSIC, value);
+		// The argument is ignored. Music cannot be turned back on.
+		Music.INSTANCE.enable(false);
 	}
 
 	public static boolean music() {
-		return getBoolean(KEY_MUSIC, true);
+		// KEY_MUSIC from older installs is ignored.
+		return false;
 	}
 
 	public static void musicVol(int value) {
