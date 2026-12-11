@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
@@ -563,6 +564,9 @@ public class HeroSelectScene extends PixelScene {
 		if (mode == EchoPlayMode.RANKED) {
 			return "ranked_desc";
 		}
+		if (mode == EchoPlayMode.PRIVATE_DUNGEON) {
+			return "private_dungeon_desc";
+		}
 		if (mode == EchoPlayMode.DEBUG && EchoPlayMode.isAllowed(EchoPlayMode.DEBUG)) {
 			return "debug_desc";
 		}
@@ -581,6 +585,9 @@ public class HeroSelectScene extends PixelScene {
 		String text = Messages.get(HeroSelectScene.class, key);
 		if (mode == EchoPlayMode.SOLO && easyMode) {
 			return text + "\n\n" + Messages.get(HeroSelectScene.class, "easy_mode_enabled");
+		}
+		if (mode == EchoPlayMode.PRIVATE_DUNGEON && PrivateDungeonRun.name().length() > 0) {
+			return text + "\n\n" + PrivateDungeonRun.name();
 		}
 		return text;
 	}

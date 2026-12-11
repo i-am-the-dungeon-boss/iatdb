@@ -5,6 +5,8 @@ import com.watabou.utils.FileUtils;
 import com.watabou.utils.Strings;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,6 +24,8 @@ public final class EchoPlayerSession {
 	private static final String KEY_HAS_CREDENTIALS = "has_credentials";
 	private static final String KEY_EMAIL = "email";
 	private static final String KEY_MUTED_UNTIL = "muted_until";
+	private static final String KEY_MASTER_KEY = "master_key";
+	private static final String KEY_AUTH_LINKS = "auth_links";
 
 	private static String deviceId;
 	private static String jwt = "";
@@ -29,6 +33,8 @@ public final class EchoPlayerSession {
 	private static boolean hasCredentials;
 	private static String email = "";
 	private static long mutedUntil;
+	private static boolean masterKey;
+	private static String authLinks = "";
 	private static boolean loaded;
 
 	private EchoPlayerSession() {
@@ -86,12 +92,52 @@ public final class EchoPlayerSession {
 		return mutedUntil;
 	}
 
+	public static synchronized boolean masterKey() {
+		ensureLoaded();
+		return masterKey;
+	}
+
+	public static synchronized void setMasterKey(boolean owned) {
+		ensureLoaded();
+		masterKey = owned;
+		persist();
+	}
+
+	public static synchronized List<AuthLink> authLinks() {
+		ensureLoaded();
+		return decodeLinks(authLinks);
+	}
+
+	public static synchronized boolean hasAuthProvider(String provider) {
+		if (provider == null || provider.isEmpty()) {
+			return false;
+		}
+		List<AuthLink> links = authLinks();
+		for (int i = 0; i < links.size(); i++) {
+			if (provider.equals(links.get(i).provider)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static synchronized void applyAuthResponse(
 			String token,
 			String name,
 			boolean credentials,
 			String linkedEmail,
 			long muteExpiry) {
+		applyAuthResponse(token, name, credentials, linkedEmail, muteExpiry, false, null);
+	}
+
+	public static synchronized void applyAuthResponse(
+			String token,
+			String name,
+			boolean credentials,
+			String linkedEmail,
+			long muteExpiry,
+			boolean ownsMasterKey,
+			List<AuthLink> links) {
 		ensureLoaded();
 		jwt = token != null ? token : "";
 		username = name != null ? name.trim() : "";
@@ -100,6 +146,8 @@ public final class EchoPlayerSession {
 		// Taken as given rather than merged with what is already held: the server
 		// is the authority, and an absent value means the mute has been lifted.
 		mutedUntil = Math.max(muteExpiry, 0L);
+		masterKey = ownsMasterKey;
+		authLinks = encodeLinks(links);
 		persist();
 	}
 
@@ -110,6 +158,8 @@ public final class EchoPlayerSession {
 		hasCredentials = false;
 		email = "";
 		mutedUntil = 0L;
+		masterKey = false;
+		authLinks = "";
 		persist();
 	}
 
@@ -121,6 +171,8 @@ public final class EchoPlayerSession {
 		hasCredentials = false;
 		email = "";
 		mutedUntil = 0L;
+		masterKey = false;
+		authLinks = "";
 		loaded = false;
 		try {
 			if (FileUtils.fileExists(SESSION_FILE)) {
@@ -152,6 +204,8 @@ public final class EchoPlayerSession {
 			hasCredentials = bundle.contains(KEY_HAS_CREDENTIALS) && bundle.getBoolean(KEY_HAS_CREDENTIALS);
 			email = bundle.contains(KEY_EMAIL) ? bundle.getString(KEY_EMAIL) : "";
 			mutedUntil = bundle.contains(KEY_MUTED_UNTIL) ? bundle.getLong(KEY_MUTED_UNTIL) : 0L;
+			masterKey = bundle.contains(KEY_MASTER_KEY) && bundle.getBoolean(KEY_MASTER_KEY);
+			authLinks = bundle.contains(KEY_AUTH_LINKS) ? bundle.getString(KEY_AUTH_LINKS) : "";
 		} catch (IOException ignored) {
 			deviceId = null;
 			jwt = "";
@@ -159,7 +213,53 @@ public final class EchoPlayerSession {
 			hasCredentials = false;
 			email = "";
 			mutedUntil = 0L;
+			masterKey = false;
+			authLinks = "";
 		}
+	}
+
+	static String encodeLinks(List<AuthLink> links) {
+		if (links == null || links.isEmpty()) {
+			return "";
+		}
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < links.size(); i++) {
+			AuthLink link = links.get(i);
+			if (link == null || Strings.isBlank(link.provider)) {
+				continue;
+			}
+			if (sb.length() > 0) {
+				sb.append(';');
+			}
+			sb.append(link.provider);
+			sb.append('|');
+			sb.append(link.linkedAt != null ? link.linkedAt : "");
+		}
+		return sb.toString();
+	}
+
+	static List<AuthLink> decodeLinks(String stored) {
+		List<AuthLink> list = new ArrayList<>();
+		if (stored == null || stored.isEmpty()) {
+			return list;
+		}
+		int start = 0;
+		while (start <= stored.length()) {
+			int end = stored.indexOf(';', start);
+			if (end < 0) {
+				end = stored.length();
+			}
+			String row = stored.substring(start, end);
+			int bar = row.indexOf('|');
+			if (bar > 0) {
+				list.add(new AuthLink(row.substring(0, bar), row.substring(bar + 1)));
+			}
+			if (end == stored.length()) {
+				break;
+			}
+			start = end + 1;
+		}
+		return list;
 	}
 
 	private static void persist() {
@@ -173,6 +273,8 @@ public final class EchoPlayerSession {
 			bundle.put(KEY_HAS_CREDENTIALS, hasCredentials);
 			bundle.put(KEY_EMAIL, email != null ? email : "");
 			bundle.put(KEY_MUTED_UNTIL, mutedUntil);
+			bundle.put(KEY_MASTER_KEY, masterKey);
+			bundle.put(KEY_AUTH_LINKS, authLinks != null ? authLinks : "");
 			FileUtils.bundleToFile(SESSION_FILE, bundle);
 		} catch (IOException ignored) {
 		}

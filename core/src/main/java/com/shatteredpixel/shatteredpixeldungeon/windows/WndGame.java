@@ -152,7 +152,8 @@ public class WndGame extends Window {
 					Echo echo = Echo.fromHero(Dungeon.hero, Dungeon.depth, Game.version, Dungeon.seed);
 					EchoSnapshotDebug.applyIfEnabled(echo);
 					echo.echoId = "manual-" + timestamp;
-					if (Dungeon.echoPlayMode == EchoPlayMode.RANKED) {
+					if (Dungeon.echoPlayMode == EchoPlayMode.RANKED
+							|| Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON) {
 						saveRankedEcho(echo);
 					} else {
 						saveLocalEcho(echo);

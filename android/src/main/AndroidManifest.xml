@@ -45,12 +45,22 @@
 		<activity
 			android:name=".AndroidLauncher"
 			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
-			android:exported="true">
+			android:exported="true"
+			android:launchMode="singleTask">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="iatdb" android:host="dungeon" />
+			</intent-filter>
 		</activity>
+		<meta-data
+			android:name="com.google.android.gms.games.APP_ID"
+			android:value="${playGamesAppId}" />
 		<activity
 			android:name=".AndroidMissingNativesHandler">
 		</activity>

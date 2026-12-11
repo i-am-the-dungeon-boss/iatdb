@@ -2,6 +2,7 @@ package com.shatteredpixel.shatteredpixeldungeon.heroechoes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 
 /**
  * File-system namespaces for ranked vs solo hero-echoes data,
@@ -36,6 +37,9 @@ public final class EchoPlayModePaths {
 		if (mode == EchoPlayMode.DEBUG) {
 			return "-debug";
 		}
+		if (mode == EchoPlayMode.PRIVATE_DUNGEON) {
+			return PrivateDungeonRun.folderSuffix();
+		}
 		return "-solo";
 	}
 
@@ -66,7 +70,9 @@ public final class EchoPlayModePaths {
 	}
 
 	public static boolean persistsLeaderboardLocally(EchoPlayMode mode) {
-		return mode != EchoPlayMode.RANKED && mode != EchoPlayMode.DEBUG;
+		return mode != EchoPlayMode.RANKED
+				&& mode != EchoPlayMode.DEBUG
+				&& mode != EchoPlayMode.PRIVATE_DUNGEON;
 	}
 
 	public static boolean persistsLeaderboardLocally() {

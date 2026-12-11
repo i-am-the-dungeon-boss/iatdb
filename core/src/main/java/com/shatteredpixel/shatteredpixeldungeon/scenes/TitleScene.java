@@ -479,6 +479,11 @@ public class TitleScene extends PixelScene {
 		if (!EchoBackendProbe.isOnlineReady() && !offlineErrorShown) {
 			offlineErrorShown = true;
 			showOfflineConnectionDialog();
+			return;
+		}
+		if (EchoBackendProbe.isOnlineReady()) {
+			com.shatteredpixel.shatteredpixeldungeon.windows.PlatformSignInPrompts.presentIfNeeded(
+					com.shatteredpixel.shatteredpixeldungeon.windows.PrivateDungeonDeepLink::presentPending);
 		}
 	}
 

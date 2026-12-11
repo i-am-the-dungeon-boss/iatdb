@@ -31,23 +31,27 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.village.VillageGateway;
 
 /**
- * The prompt at the dungeon mouth: the moment a run commits to solo or ranked.
+ * The prompt at the dungeon mouth: the moment a run commits to solo, ranked,
+ * or a Private Dungeon.
  *
- * <p>Ranked play needs the Hero Echoes backend and an authenticated player, so
- * the ranked option is disabled — with the reason shown — whenever the backend
- * is unreachable. Declining simply leaves the player standing in the village.
+ * <p>Ranked and Private Dungeon need the Hero Echoes backend and an
+ * authenticated player, so those options are disabled — with the reason shown —
+ * whenever the backend is unreachable. Declining simply leaves the player
+ * standing in the village.
  */
 public class WndDungeonMode extends WndOptions {
 
 	public static final int SOLO = 0;
 	public static final int RANKED = 1;
-	public static final int CANCEL = 2;
+	public static final int PRIVATE_DUNGEON = 2;
+	public static final int CANCEL = 3;
 
 	public WndDungeonMode() {
 		super(Messages.get(WndDungeonMode.class, "title"),
 				body(),
 				Messages.get(WndDungeonMode.class, "solo"),
 				Messages.get(WndDungeonMode.class, "ranked"),
+				Messages.get(WndDungeonMode.class, "private_dungeon"),
 				Messages.get(WndDungeonMode.class, "cancel"));
 	}
 
@@ -55,6 +59,7 @@ public class WndDungeonMode extends WndOptions {
 		String body = Messages.get(WndDungeonMode.class, "body");
 		if (!rankedAvailable()) {
 			body += "\n\n" + Messages.get(WndDungeonMode.class, "ranked_offline");
+			body += "\n\n" + Messages.get(WndDungeonMode.class, "private_offline");
 		}
 		return body;
 	}
@@ -71,6 +76,8 @@ public class WndDungeonMode extends WndOptions {
 				return EchoPlayMode.SOLO;
 			case RANKED:
 				return EchoPlayMode.RANKED;
+			case PRIVATE_DUNGEON:
+				return EchoPlayMode.PRIVATE_DUNGEON;
 			default:
 				return null;
 		}
@@ -78,7 +85,7 @@ public class WndDungeonMode extends WndOptions {
 
 	@Override
 	protected boolean enabled(int index) {
-		if (index == RANKED) {
+		if (index == RANKED || index == PRIVATE_DUNGEON) {
 			return rankedAvailable();
 		}
 		return super.enabled(index);
@@ -92,6 +99,8 @@ public class WndDungeonMode extends WndOptions {
 		}
 		if (mode == EchoPlayMode.RANKED) {
 			EchoPlayerAuthGate.ensureReadyThen(() -> VillageGateway.beginRun(EchoPlayMode.RANKED));
+		} else if (mode == EchoPlayMode.PRIVATE_DUNGEON) {
+			EchoPlayerAuthGate.ensureReadyThen(() -> WndPrivateDungeons.show());
 		} else {
 			VillageGateway.beginRun(mode);
 		}

@@ -143,6 +143,8 @@ public class AndroidLauncher extends AndroidApplication {
 				News.service = NewsImpl.getNewsService();
 			}
 			SupportBilling.service = new PlaySupportBilling(this);
+			PlayGamesSignIn.install(this);
+			PlayMasterKeyBilling.install(this);
 
 			FileUtils.setDefaultFileProperties(Files.FileType.Local, "");
 
@@ -197,7 +199,24 @@ public class AndroidLauncher extends AndroidApplication {
 		Button.longClick = ViewConfiguration.getLongPressTimeout() / 1000f;
 
 		initialize(new ShatteredPixelDungeon(support), config);
+		captureDungeonLink(getIntent());
+	}
 
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		setIntent(intent);
+		captureDungeonLink(intent);
+		Game.runOnRenderThread(
+				com.shatteredpixel.shatteredpixeldungeon.windows.PrivateDungeonDeepLink::presentPending);
+	}
+
+	private static void captureDungeonLink(Intent intent) {
+		if (intent == null || intent.getData() == null) {
+			return;
+		}
+		com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.SummonsInbox
+				.offer(intent.getData().toString());
 	}
 
 	@Override

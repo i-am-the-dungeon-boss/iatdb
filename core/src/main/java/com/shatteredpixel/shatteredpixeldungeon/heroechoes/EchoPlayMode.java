@@ -7,6 +7,8 @@ import com.shatteredpixel.shatteredpixeldungeon.DebugSettings;
  */
 public enum EchoPlayMode {
 	RANKED, SOLO,
+	/** A Private Dungeon's Hall of Echoes and Leaderboard. One save per dungeon id. */
+	PRIVATE_DUNGEON,
 	/** Sandbox arena — debug builds only; never for release. */
 	DEBUG;
 

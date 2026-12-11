@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.StartScene;
@@ -181,6 +182,10 @@ public final class VillageGateway {
 	 * lives in the solo one.
 	 */
 	public static void beginRun(EchoPlayMode mode) {
+		if (mode == EchoPlayMode.PRIVATE_DUNGEON) {
+			beginPrivateDungeonRun();
+			return;
+		}
 		// the town avatar, its level and its actors are dropped here; the run
 		// builds a hero of its own in Dungeon.init()
 		VillageSession.leave();
@@ -205,6 +210,32 @@ public final class VillageGateway {
 	 * Slot a fresh run starts in. Mirrors the title screen's old behaviour of
 	 * dropping straight into slot 1 when nothing is saved.
 	 */
+	/**
+	 * One slot, keyed by the dungeon id already selected on {@link PrivateDungeonRun}.
+	 * Continue replaces a fresh hero select when that save exists.
+	 */
+	public static void beginPrivateDungeonRun() {
+		String id = PrivateDungeonRun.id();
+		String name = PrivateDungeonRun.name();
+		VillageSession.leave();
+		discardStoredVillage();
+		Mob.clearHeldAllies();
+		Dungeon.hero = null;
+		Dungeon.level = null;
+
+		GamesInProgress.selectEchoPlayMode(EchoPlayMode.PRIVATE_DUNGEON);
+		PrivateDungeonRun.select(id, name);
+		GamesInProgress.selectedClass = null;
+		GamesInProgress.curSlot = PrivateDungeonRun.SLOT;
+
+		if (GamesInProgress.gameExists(PrivateDungeonRun.SLOT)) {
+			InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+			ShatteredPixelDungeon.switchNoFade(InterlevelScene.class);
+		} else {
+			ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+		}
+	}
+
 	public static int runSlot() {
 		int empty = GamesInProgress.firstEmpty();
 		return empty == -1 ? 1 : empty;

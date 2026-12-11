@@ -82,6 +82,23 @@ public abstract class PlatformSupport {
 		return Gdx.net.openURI(uri);
 	}
 
+	/** Copies text to the platform clipboard. False when there is no clipboard. */
+	public boolean copyToClipboard(String text) {
+		if (text == null || Gdx.app == null || Gdx.app.getClipboard() == null) {
+			return false;
+		}
+		Gdx.app.getClipboard().setContents(text);
+		return true;
+	}
+
+	/**
+	 * Opens the platform share sheet when one exists. The default copies the
+	 * text to the clipboard so desktop builds without a share sheet still work.
+	 */
+	public void shareText(String title, String text) {
+		copyToClipboard(text);
+	}
+
 	public void setOnscreenKeyboardVisible(boolean value, boolean multiline) {
 		//by default ignore multiline
 		Gdx.input.setOnscreenKeyboardVisible(value, Input.OnscreenKeyboardType.Default);

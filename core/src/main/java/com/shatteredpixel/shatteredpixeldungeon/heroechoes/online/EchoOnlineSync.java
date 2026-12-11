@@ -2,6 +2,7 @@ package com.shatteredpixel.shatteredpixeldungeon.heroechoes.online;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.Echo;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.boss.EchoFightResult;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.SentryCrashReporting;
 
@@ -111,6 +112,9 @@ public final class EchoOnlineSync {
 	}
 
 	private boolean shouldSync() {
+		if (Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON) {
+			return EchoOnlineSettings.isConfigured();
+		}
 		return EchoOnlineSettings.canSyncOnline();
 	}
 

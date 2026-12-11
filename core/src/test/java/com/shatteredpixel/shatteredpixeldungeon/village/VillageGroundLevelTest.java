@@ -76,6 +76,8 @@ class VillageGroundLevelTest {
 				.isEqualTo(EchoPlayMode.SOLO);
 		Assertions.assertThat(WndDungeonMode.modeForOption(WndDungeonMode.RANKED))
 				.isEqualTo(EchoPlayMode.RANKED);
+		Assertions.assertThat(WndDungeonMode.modeForOption(WndDungeonMode.PRIVATE_DUNGEON))
+				.isEqualTo(EchoPlayMode.PRIVATE_DUNGEON);
 		Assertions.assertThat(WndDungeonMode.modeForOption(WndDungeonMode.CANCEL)).isNull();
 	}
 

@@ -13,11 +13,21 @@ def escapedKey = (project.ext.echoApiKey ?: '')
 		.replace('\n', '')
 
 def demoPackage = project.hasProperty('demo') ? 'true' : 'false'
+def steamAppId = (project.ext.echoEnvOrProp('STEAM_APP_ID') ?: '')
+		.replace('\\', '\\\\')
+		.replace('\r', '')
+		.replace('\n', '')
+def steamAuthIdentity = project.ext.echoEnvOrProp('STEAM_AUTH_IDENTITY')
+if (!steamAuthIdentity) {
+	steamAuthIdentity = 'hero-echoes'
+}
 
 tasks.named('processResources').configure {
 	// -Pdemo is not a file input. Without this, a demo bake stays DEMO_PACKAGE=true
 	// on the next desktop:debug that omits the flag.
 	inputs.property("demoPackage", demoPackage)
+	inputs.property("steamAppId", steamAppId)
+	inputs.property("steamAuthIdentity", steamAuthIdentity)
 	filesMatching('echo-build.properties') {
 		filter { String line ->
 			if (line.startsWith('ECHO_API_KEY=')) {
@@ -25,6 +35,12 @@ tasks.named('processResources').configure {
 			}
 			if (line.startsWith('DEMO_PACKAGE=')) {
 				return "DEMO_PACKAGE=${demoPackage}"
+			}
+			if (line.startsWith('STEAM_APP_ID=')) {
+				return "STEAM_APP_ID=${steamAppId}"
+			}
+			if (line.startsWith('STEAM_AUTH_IDENTITY=')) {
+				return "STEAM_AUTH_IDENTITY=${steamAuthIdentity}"
 			}
 			return line
 		}

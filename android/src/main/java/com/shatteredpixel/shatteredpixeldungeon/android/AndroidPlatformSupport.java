@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.android;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
@@ -49,6 +50,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class AndroidPlatformSupport extends PlatformSupport {
+
+	@Override
+	public void shareText(String title, String text) {
+		try {
+			Intent send = new Intent(Intent.ACTION_SEND);
+			send.setType("text/plain");
+			send.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
+			if (title != null) {
+				send.putExtra(Intent.EXTRA_SUBJECT, title);
+			}
+			AndroidLauncher.instance.startActivity(Intent.createChooser(send, title != null ? title : ""));
+		} catch (Exception e) {
+			copyToClipboard(text);
+		}
+	}
 	
 	public void updateDisplaySize(){
 		AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?

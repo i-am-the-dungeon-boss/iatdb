@@ -2,16 +2,22 @@ package com.shatteredpixel.shatteredpixeldungeon.heroechoes.online;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.Echo;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.boss.EchoFightResult;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.boss.EchoLeaderboardEntry;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.SentryCrashReporting;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.policy.EchoPolicy;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.policy.EchoPolicyInput;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Strings;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,13 +81,25 @@ public final class EchoClient {
 	 * </ul>
 	 */
 	public EchoLookupOutcome fetchEcho(int depth) {
+		return fetchEcho(depth, null);
+	}
+
+	/**
+	 * Ranked when {@code privateDungeonId} is blank (public, no auth). A Private
+	 * Dungeon id requires the API key and the player JWT, and never reads Ranked.
+	 */
+	public EchoLookupOutcome fetchEcho(int depth, String privateDungeonId) {
+		boolean scoped = !Strings.isBlank(privateDungeonId);
 		String url = baseUrl + "/v1/echoes/" + depth + easyModeQuery();
+		if (scoped) {
+			url += "&private_dungeon_id=" + urlEncode(privateDungeonId.trim());
+		}
 		logFetch("GET " + url);
 		try {
 			EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
 					"GET",
 					url,
-					jsonHeaders(false, false),
+					jsonHeaders(scoped, scoped),
 					null));
 
 			if (response.statusCode == 200) {
@@ -159,15 +177,7 @@ public final class EchoClient {
 			return false;
 		}
 		ensureSuccess(response);
-		JSONObject json = new JSONObject(response.body);
-		String name = json.optString("username", EchoPlayerSession.username());
-		boolean credentials = json.optBoolean("has_credentials", false);
-		String linkedEmail = json.has("email") ? json.optString("email", "") : "";
-		// Keep existing JWT; only refresh profile metadata. `muted_until` rides
-		// along here on purpose: this is the one call that re-reads it, so a mute
-		// applied since the last launch is picked up without any polling.
-		EchoPlayerSession.applyAuthResponse(
-				EchoPlayerSession.jwt(), name, credentials, linkedEmail, json.optLong("muted_until", 0L));
+		applySessionJson(response.body, true);
 		return true;
 	}
 
@@ -190,8 +200,61 @@ public final class EchoClient {
 		if (response.statusCode != 200 && response.statusCode != 201) {
 			throw new EchoHttpTransport.HttpException(response.statusCode, response.body);
 		}
-		applySessionJson(response.body);
+		applySessionJson(response.body, false);
 		return EchoPlayerSession.hasSession();
+	}
+
+	/**
+	 * Play Games or Steam sign-in. Sends the current JWT when one exists so the
+	 * store identity links onto this player instead of creating another.
+	 * {@code deviceId} is sent when non-blank. Does not clear the local session;
+	 * the caller decides what a conflict means.
+	 */
+	public void authenticatePlatform(
+			String provider,
+			String credential,
+			String deviceId,
+			String username,
+			String linkCode) throws Exception {
+		JSONObject body = new JSONObject();
+		if ("steam".equals(provider)) {
+			body.put("ticket", credential != null ? credential : "");
+		} else {
+			body.put("server_auth_code", credential != null ? credential : "");
+		}
+		if (!Strings.isBlank(deviceId)) {
+			body.put("device_id", deviceId);
+		}
+		if (!Strings.isBlank(username)) {
+			body.put("username", username.trim());
+		}
+		if (!Strings.isBlank(linkCode)) {
+			body.put("link_code", linkCode.trim());
+		}
+		String path = "steam".equals(provider) ? "/v1/auth/steam" : "/v1/auth/play-games";
+		boolean bearer = !EchoPlayerSession.jwt().isEmpty();
+		EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
+				"POST",
+				baseUrl + path,
+				jsonHeaders(true, bearer),
+				body.toString()));
+		if (response.statusCode != 200 && response.statusCode != 201) {
+			throw new EchoHttpTransport.HttpException(response.statusCode, response.body);
+		}
+		applySessionJson(response.body, false);
+	}
+
+	public LinkCode issueLinkCode() throws Exception {
+		EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
+				"POST",
+				baseUrl + "/v1/auth/link-code",
+				jsonHeaders(true, true),
+				"{}"));
+		if (response.statusCode != 201 && response.statusCode != 200) {
+			throw new EchoHttpTransport.HttpException(response.statusCode, response.body);
+		}
+		JSONObject json = new JSONObject(response.body);
+		return new LinkCode(json.optString("code", ""), json.optString("expires_at", ""));
 	}
 
 	public void changeUsername(String username) throws Exception {
@@ -203,7 +266,7 @@ public final class EchoClient {
 				jsonHeaders(true, true),
 				body.toString()));
 		ensureSuccess(response);
-		applySessionJson(response.body);
+		applySessionJson(response.body, false);
 	}
 
 	public void setCredentials(String email, String password) throws Exception {
@@ -216,11 +279,15 @@ public final class EchoClient {
 				jsonHeaders(true, true),
 				body.toString()));
 		ensureSuccess(response);
-		applySessionJson(response.body);
+		applySessionJson(response.body, false);
 	}
 
 	public void uploadEcho(Echo echo) throws Exception {
-		String body = EchoWireCodec.encodeEchoUpload(echo, SOURCE_CLIENT);
+		uploadEcho(echo, scopedDungeonId());
+	}
+
+	public void uploadEcho(Echo echo, String privateDungeonId) throws Exception {
+		String body = EchoWireCodec.encodeEchoUpload(echo, SOURCE_CLIENT, privateDungeonId);
 		EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
 				"POST",
 				baseUrl + "/v1/echoes",
@@ -230,7 +297,11 @@ public final class EchoClient {
 	}
 
 	public void postLeaderboardResult(EchoFightResult result) throws Exception {
-		String body = EchoWireCodec.encodeLeaderboardResult(result);
+		postLeaderboardResult(result, scopedDungeonId());
+	}
+
+	public void postLeaderboardResult(EchoFightResult result, String privateDungeonId) throws Exception {
+		String body = EchoWireCodec.encodeLeaderboardResult(result, privateDungeonId);
 		EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
 				"POST",
 				baseUrl + "/v1/leaderboard/results",
@@ -263,16 +334,48 @@ public final class EchoClient {
 	}
 
 	public List<EchoLeaderboardEntry> fetchLeaderboard(int depth, int limit) throws Exception {
+		return fetchLeaderboard(depth, limit, null);
+	}
+
+	/**
+	 * Ranked board when {@code privateDungeonId} is blank. A Private Dungeon id
+	 * requires the API key and JWT. Non-200 on a scoped board is an error; Ranked
+	 * still returns an empty list, matching the previous client.
+	 */
+	public List<EchoLeaderboardEntry> fetchLeaderboard(int depth, int limit, String privateDungeonId)
+			throws Exception {
+		boolean scoped = !Strings.isBlank(privateDungeonId);
 		String url = baseUrl + "/v1/leaderboard/" + depth + "?limit=" + limit + easyModeQueryAmp();
+		if (scoped) {
+			url += "&private_dungeon_id=" + urlEncode(privateDungeonId.trim());
+		}
 		EchoHttpTransport.Response response = transport.send(new EchoHttpTransport.Request(
 				"GET",
 				url,
-				jsonHeaders(false, false),
+				jsonHeaders(scoped, scoped),
 				null));
 		if (response.statusCode == 200) {
 			return EchoWireCodec.decodeLeaderboardEntries(response.body);
 		}
-		return java.util.Collections.emptyList();
+		if (!scoped) {
+			return java.util.Collections.emptyList();
+		}
+		throw new EchoHttpTransport.HttpException(response.statusCode, response.body);
+	}
+
+	/**
+	 * Dungeon id for the active Private Dungeon run. Blank outside that mode.
+	 * A Private Dungeon run with no id must not fall through to the Ranked pool.
+	 */
+	static String scopedDungeonId() {
+		if (Dungeon.echoPlayMode != EchoPlayMode.PRIVATE_DUNGEON) {
+			return null;
+		}
+		String id = PrivateDungeonRun.id();
+		if (Strings.isBlank(id)) {
+			throw new IllegalStateException("private dungeon upload requires an id");
+		}
+		return id;
 	}
 
 	private static String easyModeQuery() {
@@ -283,14 +386,59 @@ public final class EchoClient {
 		return "&easy_mode=" + Dungeon.easyMode;
 	}
 
-	private void applySessionJson(String body) throws Exception {
+	/**
+	 * @param keepToken profile refresh ({@code GET /v1/auth/me}) must not replace the JWT
+	 */
+	private void applySessionJson(String body, boolean keepToken) throws Exception {
 		JSONObject json = new JSONObject(body);
-		String token = json.optString("token", "");
-		String name = json.optString("username", "");
+		String token = keepToken ? EchoPlayerSession.jwt() : json.optString("token", "");
+		String name = json.optString("username", keepToken ? EchoPlayerSession.username() : "");
 		boolean credentials = json.optBoolean("has_credentials", false);
 		String linkedEmail = json.has("email") ? json.optString("email", "") : "";
+		boolean ownsMasterKey = json.has("master_key")
+				? json.optBoolean("master_key", false)
+				: keepToken && EchoPlayerSession.masterKey();
+		List<AuthLink> links = json.has("auth_links")
+				? parseAuthLinks(json)
+				: (keepToken ? EchoPlayerSession.authLinks() : new ArrayList<AuthLink>());
 		EchoPlayerSession.applyAuthResponse(
-				token, name, credentials, linkedEmail, json.optLong("muted_until", 0L));
+				token,
+				name,
+				credentials,
+				linkedEmail,
+				json.optLong("muted_until", 0L),
+				ownsMasterKey,
+				links);
+	}
+
+	static List<AuthLink> parseAuthLinks(JSONObject json) {
+		List<AuthLink> links = new ArrayList<>();
+		if (json == null) {
+			return links;
+		}
+		JSONArray array = json.optJSONArray("auth_links");
+		if (array == null) {
+			return links;
+		}
+		for (int i = 0; i < array.length(); i++) {
+			JSONObject row = array.optJSONObject(i);
+			if (row == null) {
+				continue;
+			}
+			String provider = row.optString("provider", "");
+			if (!provider.isEmpty()) {
+				links.add(new AuthLink(provider, row.optString("linked_at", "")));
+			}
+		}
+		return links;
+	}
+
+	static String urlEncode(String value) {
+		try {
+			return URLEncoder.encode(value, "UTF-8");
+		} catch (UnsupportedEncodingException e) {
+			return value;
+		}
 	}
 
 	private Map<String, String> jsonHeaders(boolean includeApiKey, boolean includeBearer) {

@@ -27,6 +27,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayModePaths;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.SaveFiles;
@@ -59,6 +60,9 @@ public class GamesInProgress {
 		EchoPlayMode allowed = EchoPlayMode.sanitize(mode);
 		selectedEchoPlayMode = allowed;
 		Dungeon.echoPlayMode = allowed;
+		if (allowed != EchoPlayMode.PRIVATE_DUNGEON) {
+			PrivateDungeonRun.clearSelection();
+		}
 		Challenges.clearIfDisallowed(allowed);
 		SPDSettings.clearEasyModeIfDisallowed(allowed);
 		SPDSettings.clearCustomSeedIfDisallowed(allowed);

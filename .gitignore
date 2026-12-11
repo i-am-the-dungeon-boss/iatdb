@@ -59,6 +59,9 @@ android/*.keystore
 android/*.jks
 android/*.jks.old
 
+# Written at desktop launch only when STEAM_APP_ID is configured.
+steam_appid.txt
+
 # JVM crash/heap dumps (HeapDumpOnOutOfMemoryError in gradle.properties)
 *.hprof
 hs_err_pid*.log
