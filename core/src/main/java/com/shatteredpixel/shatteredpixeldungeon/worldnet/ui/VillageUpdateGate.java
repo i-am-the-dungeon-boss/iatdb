@@ -18,9 +18,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.worldnet.ui;
 
-import com.shatteredpixel.shatteredpixeldungeon.ProjectLinks;
+import com.shatteredpixel.shatteredpixeldungeon.UpdatePage;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.AvailableUpdateData;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldNet;
+import com.watabou.noosa.Game;
 
 /**
  * Holds the forced-update gate until the player is somewhere it can be shown.
@@ -33,9 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldNet;
  * talking to anything the new server would break anyway.
  *
  * <p>Everything needed is already to hand: the version came down the socket, and
- * the release page is {@link ProjectLinks#LATEST_RELEASE_URL}. So this asks the
- * update service nothing — no second request, and no dependency on a platform
- * that may have no update service at all.
+ * the page the button opens is {@link UpdatePage}, chosen from how this install
+ * was launched. So this asks the update service nothing — no second request,
+ * and no dependency on a platform that may have no update service at all.
  *
  * <p>Decides only *whether* and *what*; the scene puts the window on screen,
  * because that is the part that needs a scene. Which is also what makes the
@@ -59,7 +60,9 @@ public final class VillageUpdateGate {
 		shown = true;
 		AvailableUpdateData update = new AvailableUpdateData();
 		update.versionName = WorldNet.serverVersion();
-		update.URL = ProjectLinks.LATEST_RELEASE_URL;
+		update.URL = UpdatePage.forLaunch(
+				Game.platform == null ? null : Game.platform.installerPackage(),
+				System.getenv("SteamAppId"));
 		return update;
 	}
 

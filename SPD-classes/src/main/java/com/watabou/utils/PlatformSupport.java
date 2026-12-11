@@ -82,6 +82,11 @@ public abstract class PlatformSupport {
 		return Gdx.net.openURI(uri);
 	}
 
+	/** Installer package that put this app on the device, or null when there isn't one. */
+	public String installerPackage() {
+		return null;
+	}
+
 	public void setOnscreenKeyboardVisible(boolean value, boolean multiline) {
 		//by default ignore multiline
 		Gdx.input.setOnscreenKeyboardVisible(value, Input.OnscreenKeyboardType.Default);
