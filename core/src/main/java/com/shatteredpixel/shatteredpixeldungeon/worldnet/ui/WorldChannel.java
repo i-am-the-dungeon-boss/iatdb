@@ -107,6 +107,8 @@ public final class WorldChannel implements WorldNet.Observer {
 	}
 
 	private void log(WorldChatMessage message) {
+		// No send time here. The scrollback is the place that shows when a line
+		// was sent; this preview stays a name and the text.
 		GLog.h(Messages.get(this, "line", message.name, message.text));
 		GLog.newLine();
 	}

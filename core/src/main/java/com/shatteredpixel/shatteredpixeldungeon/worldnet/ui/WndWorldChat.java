@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTextInput;
+import com.shatteredpixel.shatteredpixeldungeon.worldnet.ChatStamp;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.MuteList;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldChatMessage;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldNet;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldNetEngine;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.WorldPresence;
 
 import java.util.List;
+import java.util.TimeZone;
 
 /**
  * World chat scrollback and composer.
@@ -111,10 +113,20 @@ public class WndWorldChat extends Window implements WorldNet.Observer {
 		private static final int MIN_HEIGHT = 11;
 
 		private final WorldChatMessage message;
+		/** Smaller, dimmer clock. Null when the line has no stored send time. */
+		private final RenderedTextBlock stamp;
 
 		MessageItem(WorldChatMessage message) {
 			super(null, null, Messages.get(WndWorldChat.class, "line", message.name, message.text));
 			this.message = message;
+			String time = ChatStamp.format(message.at, System.currentTimeMillis(), TimeZone.getDefault());
+			if (time.isEmpty()) {
+				stamp = null;
+			} else {
+				stamp = PixelScene.renderTextBlock(time, 6);
+				stamp.hardlight(0x888888);
+				add(stamp);
+			}
 		}
 
 		/**
@@ -135,11 +147,39 @@ public class WndWorldChat extends Window implements WorldNet.Observer {
 			line.x = x;
 			line.y = y;
 
-			label.maxWidth((int) (width - PAD * 2));
-			label.setPos(x + PAD, y + PAD);
+			float top = y + PAD;
+			int full = (int) (width - PAD * 2);
+			if (stamp != null) {
+				// Share the row when the line still fits beside the clock.
+				// A line that would wrap just to make room keeps the full width,
+				// and the clock sits above it instead.
+				int beside = full - (int) Math.ceil(stamp.width()) - PAD;
+				if (beside < 1) {
+					beside = 1;
+				}
+				label.maxWidth(beside);
+				if (label.nLines > 1) {
+					label.maxWidth(full);
+					stamp.setPos(x + width - PAD - stamp.width(), top);
+					PixelScene.align(stamp);
+					top += stamp.height();
+				} else {
+					float stampY = top + Math.max(0f, (label.height() - stamp.height()) / 2f);
+					stamp.setPos(x + width - PAD - stamp.width(), stampY);
+					PixelScene.align(stamp);
+				}
+			} else {
+				label.maxWidth(full);
+			}
+
+			label.setPos(x + PAD, top);
 			PixelScene.align(label);
 
-			height = Math.max(MIN_HEIGHT, label.height() + PAD * 2);
+			float bottom = label.bottom();
+			if (stamp != null && stamp.bottom() > bottom) {
+				bottom = stamp.bottom();
+			}
+			height = Math.max(MIN_HEIGHT, bottom - y + PAD);
 		}
 
 		@Override
