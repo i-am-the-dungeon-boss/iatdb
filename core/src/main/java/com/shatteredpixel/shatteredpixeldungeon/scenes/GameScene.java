@@ -33,7 +33,6 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
-import com.shatteredpixel.shatteredpixeldungeon.ProjectLinks;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -128,6 +127,7 @@ import com.shatteredpixel.shatteredpixeldungeon.worldnet.ui.VillageUpdateGate;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.ui.WorldChatBar;
 import com.shatteredpixel.shatteredpixeldungeon.worldnet.ui.WorldSceneChannel;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.AvailableUpdateData;
+import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
@@ -1204,8 +1204,7 @@ public class GameScene extends PixelScene {
 		if (update == null) {
 			return;
 		}
-		addToFront(new WndUpdateAvailable(
-				update, () -> ShatteredPixelDungeon.platform.openURI(ProjectLinks.LATEST_RELEASE_URL)));
+		addToFront(new WndUpdateAvailable(update, () -> Updates.launchUpdate(update)));
 	}
 
 	private void syncWorldChannelUi() {

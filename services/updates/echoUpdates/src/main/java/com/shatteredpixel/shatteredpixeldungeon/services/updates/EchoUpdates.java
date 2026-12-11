@@ -26,7 +26,7 @@ package com.shatteredpixel.shatteredpixeldungeon.services.updates;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
-import com.shatteredpixel.shatteredpixeldungeon.ProjectLinks;
+import com.shatteredpixel.shatteredpixeldungeon.UpdatePage;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 
@@ -35,8 +35,6 @@ import com.watabou.utils.Bundle;
  * when {@code version_name} differs from the installed game version.
  */
 public class EchoUpdates extends UpdateService {
-
-	static final String DEFAULT_UPDATE_URL = ProjectLinks.LATEST_RELEASE_URL;
 
 	/** Optional override set by launchers (e.g. from EchoOnlineSettings). */
 	public static String baseUrlOverride = "";
@@ -85,7 +83,7 @@ public class EchoUpdates extends UpdateService {
 					update.versionName = remoteName;
 					update.versionCode = Game.versionCode + 1;
 					update.desc = root.contains("release_notes") ? root.getString("release_notes") : null;
-					update.URL = resolveUpdateUrl(root.contains("update_url") ? root.getString("update_url") : null);
+					update.URL = pageForThisLaunch();
 					callback.onUpdateAvailable(update);
 				} catch (Exception e) {
 					Game.reportException(e);
@@ -108,7 +106,14 @@ public class EchoUpdates extends UpdateService {
 
 	@Override
 	public void initializeUpdate(AvailableUpdateData update) {
-		Game.platform.openURI(update.URL);
+		// Chosen here, not from whatever URL was stored at check time, so the
+		// title screen, echo prefetch, and the village gate open the same page.
+		Game.platform.openURI(pageForThisLaunch());
+	}
+
+	private static String pageForThisLaunch() {
+		String installer = Game.platform == null ? null : Game.platform.installerPackage();
+		return UpdatePage.forLaunch(installer, System.getenv("SteamAppId"));
 	}
 
 	@Override
@@ -150,13 +155,6 @@ public class EchoUpdates extends UpdateService {
 		}
 		String local = localVersion == null ? "" : localVersion;
 		return VersionNames.differ(remoteName, local);
-	}
-
-	static String resolveUpdateUrl(String fromBackend) {
-		if (fromBackend != null && !fromBackend.trim().isEmpty()) {
-			return fromBackend.trim();
-		}
-		return DEFAULT_UPDATE_URL;
 	}
 
 	private static String trimTrailingSlash(String url) {

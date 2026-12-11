@@ -50,6 +50,28 @@ import java.util.regex.Pattern;
 
 public class AndroidPlatformSupport extends PlatformSupport {
 	
+	@Override
+	public String installerPackage() {
+		Context launcher = AndroidLauncher.instance;
+		if (launcher == null) {
+			return null;
+		}
+		try {
+			String pkg = launcher.getPackageName();
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				return launcher.getPackageManager().getInstallSourceInfo(pkg).getInstallingPackageName();
+			}
+			return installerPackageBeforeR(launcher, pkg);
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	@SuppressWarnings("deprecation")
+	private static String installerPackageBeforeR(Context launcher, String pkg) {
+		return launcher.getPackageManager().getInstallerPackageName(pkg);
+	}
+
 	public void updateDisplaySize(){
 		AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?
 				ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :

@@ -33,19 +33,4 @@ class EchoUpdatesVersionTest {
 		Assertions.assertThat(EchoUpdates.requiresUpdate(null, "0.0.1")).isFalse();
 	}
 
-	@Test
-	@DisplayName("uses backend update_url when present")
-	void usesBackendUpdateUrl() {
-		Assertions.assertThat(EchoUpdates.resolveUpdateUrl("https://example.com/dl"))
-				.isEqualTo("https://example.com/dl");
-	}
-
-	@Test
-	@DisplayName("falls back to GitHub latest release when update_url missing")
-	void fallsBackToGitHubLatest() {
-		Assertions.assertThat(EchoUpdates.resolveUpdateUrl(null))
-				.isEqualTo(EchoUpdates.DEFAULT_UPDATE_URL);
-		Assertions.assertThat(EchoUpdates.resolveUpdateUrl("  "))
-				.isEqualTo(EchoUpdates.DEFAULT_UPDATE_URL);
-	}
 }
