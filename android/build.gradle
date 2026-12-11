@@ -167,6 +167,8 @@ dependencies {
     implementation project(':core')
 
     implementation 'com.android.billingclient:billing:8.0.0'
+    // billing and play-services pull fragment 1.1.0, which Play Console flags as outdated.
+    implementation 'androidx.fragment:fragment:1.8.9'
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
