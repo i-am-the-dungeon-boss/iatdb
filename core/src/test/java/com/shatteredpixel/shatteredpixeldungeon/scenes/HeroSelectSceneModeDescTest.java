@@ -33,6 +33,15 @@ class HeroSelectSceneModeDescTest {
 	}
 
 	@Test
+	@DisplayName("private dungeon mode uses private_dungeon_desc")
+	void privateDungeonModeUsesItsDescription() {
+		Assertions.assertThat(HeroSelectScene.modeDescriptionKey(EchoPlayMode.PRIVATE_DUNGEON))
+				.isEqualTo("private_dungeon_desc");
+		Assertions.assertThat(Messages.get(HeroSelectScene.class, "private_dungeon_desc"))
+				.contains("Hall of Echoes");
+	}
+
+	@Test
 	@DisplayName("debug mode uses debug_desc message key")
 	void debugModeUsesDebugDescKey() {
 		com.shatteredpixel.shatteredpixeldungeon.DebugSettings.setDebugBuildOverride(true);

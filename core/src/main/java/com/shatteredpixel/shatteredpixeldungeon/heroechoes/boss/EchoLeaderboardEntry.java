@@ -11,6 +11,7 @@ public final class EchoLeaderboardEntry {
 	public final int damageTaken;
 	public final int turns;
 	public final float winRateProxy;
+	public final String userName;
 
 	public EchoLeaderboardEntry(
 			int rank,
@@ -22,6 +23,20 @@ public final class EchoLeaderboardEntry {
 			int damageTaken,
 			int turns,
 			float winRateProxy) {
+		this(rank, echoId, bossWin, depth, playerClass, damageDealt, damageTaken, turns, winRateProxy, "");
+	}
+
+	public EchoLeaderboardEntry(
+			int rank,
+			String echoId,
+			boolean bossWin,
+			int depth,
+			String playerClass,
+			int damageDealt,
+			int damageTaken,
+			int turns,
+			float winRateProxy,
+			String userName) {
 		this.rank = rank;
 		this.echoId = echoId;
 		this.bossWin = bossWin;
@@ -31,6 +46,7 @@ public final class EchoLeaderboardEntry {
 		this.damageTaken = damageTaken;
 		this.turns = turns;
 		this.winRateProxy = winRateProxy;
+		this.userName = userName != null ? userName : "";
 	}
 
 	public static EchoLeaderboardEntry fromFightResult(EchoFightResult result, int rank) {

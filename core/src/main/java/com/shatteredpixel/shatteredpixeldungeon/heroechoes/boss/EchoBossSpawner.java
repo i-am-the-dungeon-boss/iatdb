@@ -5,6 +5,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.EchoBoss;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.Echo;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.SentryCrashReporting;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.online.EchoLookupOutcome;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -221,9 +222,10 @@ public final class EchoBossSpawner {
 		if (echo == null) {
 			return Messages.get(EchoBoss.class, "intro_default");
 		}
+		String key = Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON ? "hall_intro" : "intro";
 		return Messages.get(
 				EchoBoss.class,
-				"intro",
+				key,
 				Echo.resolveUserName(echo.userName, echo.heroClass),
 				heroClassTitle(echo.heroClass),
 				Math.max(0, echo.killCount));

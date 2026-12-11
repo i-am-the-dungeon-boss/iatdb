@@ -9,6 +9,7 @@ import com.shatteredpixel.shatteredpixeldungeon.heroechoes.policy.EchoPolicyInpu
 import com.watabou.noosa.Game;
 import com.watabou.utils.Base64Codec;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Strings;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -23,6 +24,10 @@ public final class EchoWireCodec {
 	}
 
 	public static String encodeEchoUpload(Echo echo, String sourceClient) throws Exception {
+		return encodeEchoUpload(echo, sourceClient, null);
+	}
+
+	public static String encodeEchoUpload(Echo echo, String sourceClient, String privateDungeonId) throws Exception {
 		JSONObject json = new JSONObject();
 		json.put("echo_id", echo.echoId);
 		json.put("depth", echo.depth);
@@ -41,6 +46,9 @@ public final class EchoWireCodec {
 		policyInput.remove("hero_class");
 		policyInput.remove("lvl");
 		json.put("policy_input", policyInput);
+		if (!Strings.isBlank(privateDungeonId)) {
+			json.put("private_dungeon_id", privateDungeonId);
+		}
 		return json.toString();
 	}
 
@@ -77,6 +85,10 @@ public final class EchoWireCodec {
 	}
 
 	public static String encodeLeaderboardResult(EchoFightResult result) {
+		return encodeLeaderboardResult(result, null);
+	}
+
+	public static String encodeLeaderboardResult(EchoFightResult result, String privateDungeonId) {
 		if (result.playerClass == null || result.playerClass.isEmpty()) {
 			throw new IllegalArgumentException("leaderboard result requires player_class");
 		}
@@ -93,6 +105,9 @@ public final class EchoWireCodec {
 		json.put("turns", result.turns);
 		json.put("timestamp", result.timestamp > 0 ? result.timestamp : System.currentTimeMillis());
 		json.put("easy_mode", Dungeon.easyMode);
+		if (!Strings.isBlank(privateDungeonId)) {
+			json.put("private_dungeon_id", privateDungeonId);
+		}
 		return json.toString();
 	}
 
@@ -108,6 +123,10 @@ public final class EchoWireCodec {
 			if (playerClass.isEmpty()) {
 				continue;
 			}
+			String userName = row.optString("user_name", "");
+			if (userName.isEmpty()) {
+				userName = row.optString("username", "");
+			}
 			entries.add(new EchoLeaderboardEntry(
 					row.optInt("rank", i + 1),
 					row.optString("echo_id", null),
@@ -117,7 +136,8 @@ public final class EchoWireCodec {
 					row.optInt("damage_dealt", 0),
 					row.optInt("damage_taken", 0),
 					row.optInt("turns", 0),
-					(float) row.optDouble("win_rate_proxy", 0)));
+					(float) row.optDouble("win_rate_proxy", 0),
+					userName));
 		}
 		return entries;
 	}

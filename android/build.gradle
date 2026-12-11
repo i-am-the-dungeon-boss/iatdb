@@ -39,6 +39,12 @@ if (!sentryProject) {
     sentryProject = 'android'
 }
 
+def playGamesAppId = project.ext.echoEnvOrProp('PLAY_GAMES_APP_ID')
+def playGamesOAuthClientId = project.ext.echoEnvOrProp('PLAY_GAMES_OAUTH_CLIENT_ID')
+// Play Games requires the app id meta-data to be a string, so a missing id is a
+// harmless placeholder. Sign-in is not started unless both values are set.
+def playGamesAppIdMeta = playGamesAppId ? "\\ ${playGamesAppId}" : "\\ 0"
+
 def keystorePropertiesFile = file('keystore.properties')
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
@@ -66,7 +72,8 @@ android {
                 appName: appName,
                 usesCleartextTraffic: 'false',
                 sentryDsn: sentryDsn,
-                sentryAutoInit: 'true'
+                sentryAutoInit: 'true',
+                playGamesAppId: playGamesAppIdMeta
         ]
         applicationId appPackageName
 
@@ -80,6 +87,8 @@ android {
         buildConfigField 'String', 'ECHO_API_KEY', quoteBuildConfigString('')
         buildConfigField 'String', 'ECHO_WORLD_SOCKET_URL', quoteBuildConfigString('')
         buildConfigField 'String', 'SENTRY_DSN', quoteBuildConfigString(sentryDsn)
+        buildConfigField 'String', 'PLAY_GAMES_APP_ID', quoteBuildConfigString(playGamesAppId)
+        buildConfigField 'String', 'PLAY_GAMES_OAUTH_CLIENT_ID', quoteBuildConfigString(playGamesOAuthClientId)
     }
 
     signingConfigs {
@@ -167,6 +176,7 @@ dependencies {
     implementation project(':core')
 
     implementation 'com.android.billingclient:billing:8.0.0'
+    implementation 'com.google.android.gms:play-services-games-v2:20.1.2'
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"

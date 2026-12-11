@@ -222,6 +222,8 @@ public class Dungeon {
 	 */
 	public static boolean demoPackage;
 	public static EchoPlayMode echoPlayMode = EchoPlayMode.SOLO;
+	/** Set for a Private Dungeon run. Empty for Solo and Ranked. */
+	public static String privateDungeonId = "";
 	public static String customSeedText = "";
 	public static long seed;
 	public static long lastPlayed;
@@ -582,6 +584,8 @@ public class Dungeon {
 		clearPendingEcho();
 		clearEchoLookupLatch();
 		echoPlayMode = EchoPlayMode.SOLO;
+		privateDungeonId = "";
+		com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun.resetForTests();
 		easyMode = false;
 		CompositeEchoLookup.resetForTests();
 	}
@@ -668,7 +672,8 @@ public class Dungeon {
 				+ " reason=" + reason;
 		DeviceCompat.log("EchoFetch", message);
 		// Solo with no local echo is expected — not a crash.
-		if (echoPlayMode == EchoPlayMode.SOLO && outcome != null && outcome.isNotFound()) {
+		if (outcome != null && outcome.isNotFound()
+				&& (echoPlayMode == EchoPlayMode.SOLO || echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON)) {
 			return;
 		}
 		SentryCrashReporting.report(new IllegalStateException(message));
@@ -705,7 +710,9 @@ public class Dungeon {
 	}
 
 	private static boolean needsOnlineFetchRecovery() {
-		return echoPlayMode == EchoPlayMode.RANKED || echoPlayMode == EchoPlayMode.SOLO;
+		return echoPlayMode == EchoPlayMode.RANKED
+				|| echoPlayMode == EchoPlayMode.SOLO
+				|| echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON;
 	}
 
 	public static void storeEchoChoiceInBundle(Bundle bundle) {
@@ -994,6 +1001,8 @@ public class Dungeon {
 	private static final String DAILY_REPLAY = "daily_replay";
 	private static final String EASY_MODE = "easy_mode";
 	private static final String ECHO_PLAY_MODE = "echo_play_mode";
+	private static final String PRIVATE_DUNGEON_ID = "private_dungeon_id";
+	private static final String PRIVATE_DUNGEON_NAME = "private_dungeon_name";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES = "challenges";
 	private static final String MOBS_TO_CHAMPION = "mobs_to_champion";
@@ -1025,6 +1034,9 @@ public class Dungeon {
 			bundle.put(DAILY_REPLAY, dailyReplay);
 			bundle.put(EASY_MODE, easyMode);
 			bundle.put(ECHO_PLAY_MODE, echoPlayMode.name());
+			bundle.put(PRIVATE_DUNGEON_ID, privateDungeonId != null ? privateDungeonId : "");
+			bundle.put(PRIVATE_DUNGEON_NAME,
+					com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun.name());
 			bundle.put(LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put(CHALLENGES, challenges);
 			bundle.put(MOBS_TO_CHAMPION, mobsToChampion);
@@ -1168,6 +1180,14 @@ public class Dungeon {
 		dailyReplay = bundle.getBoolean(DAILY_REPLAY);
 		easyMode = bundle.getBoolean(EASY_MODE);
 		echoPlayMode = readEchoPlayMode(bundle);
+		privateDungeonId = bundle.contains(PRIVATE_DUNGEON_ID) ? bundle.getString(PRIVATE_DUNGEON_ID) : "";
+		if (echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON) {
+			com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun.select(
+					privateDungeonId,
+					bundle.contains(PRIVATE_DUNGEON_NAME) ? bundle.getString(PRIVATE_DUNGEON_NAME) : "");
+		} else {
+			com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun.clearSelection();
+		}
 
 		Actor.clear();
 		Actor.restoreNextID(bundle);

@@ -67,7 +67,8 @@ public final class EchoCaptureTrigger {
 				Game.version,
 				Dungeon.seed);
 		EchoSnapshotDebug.applyIfEnabled(echo);
-		if (Dungeon.echoPlayMode == EchoPlayMode.RANKED) {
+		if (Dungeon.echoPlayMode == EchoPlayMode.RANKED
+				|| Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON) {
 			EchoOnlineSync.instance().uploadEchoAsync(echo);
 		} else {
 			storage.save(echo);

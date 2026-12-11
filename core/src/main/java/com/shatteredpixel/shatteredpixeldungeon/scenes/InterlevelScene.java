@@ -739,7 +739,8 @@ public class InterlevelScene extends PixelScene {
 					depth, EchoBossFetchRecovery::promptRetryOrAbort);
 			if (outcome != null && outcome.isError()
 					&& (Dungeon.echoPlayMode == EchoPlayMode.RANKED
-							|| Dungeon.echoPlayMode == EchoPlayMode.SOLO)) {
+							|| Dungeon.echoPlayMode == EchoPlayMode.SOLO
+							|| Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON)) {
 				if (Dungeon.hero != null) {
 					Dungeon.saveAll();
 				}

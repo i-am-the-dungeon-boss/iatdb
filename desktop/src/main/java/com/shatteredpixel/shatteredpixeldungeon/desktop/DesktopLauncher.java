@@ -61,6 +61,12 @@ public class DesktopLauncher {
 			return;
 		}
 
+		if (args != null) {
+			for (int i = 0; i < args.length; i++) {
+				com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.SummonsInbox.offer(args[i]);
+			}
+		}
+
 		EchoOnlineSettings.loadDefaultDotEnv();
 		EchoOnlineSettings.setBuildDefaults(
 				EchoOnlineSettings.PRODUCTION_BACKEND_URL,
@@ -239,6 +245,8 @@ public class DesktopLauncher {
 
 		config.setWindowIcon("icons/icon_16.png", "icons/icon_32.png", "icons/icon_48.png",
 				"icons/icon_64.png", "icons/icon_128.png", "icons/icon_256.png");
+
+		SteamSignIn.installIfConfigured();
 
 		new Lwjgl3Application(new ShatteredPixelDungeon(new DesktopPlatformSupport()), config);
 	}

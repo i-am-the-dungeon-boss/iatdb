@@ -6,8 +6,10 @@ import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoStorage;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.SentryCrashReporting;
 import com.shatteredpixel.shatteredpixeldungeon.heroechoes.policy.EchoPolicy;
+import com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun;
 import com.shatteredpixel.shatteredpixeldungeon.levels.EchoReplacementDecider;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.Strings;
 
 public final class CompositeEchoLookup implements EchoReplacementDecider.EchoLookup {
 
@@ -50,6 +52,9 @@ public final class CompositeEchoLookup implements EchoReplacementDecider.EchoLoo
 	@Override
 	public EchoLookupOutcome findEchoForDepth(int depth) {
 		DeviceCompat.log("EchoFetch", "lookup depth=" + depth + " mode=" + Dungeon.echoPlayMode);
+		if (Dungeon.echoPlayMode == EchoPlayMode.PRIVATE_DUNGEON) {
+			return fetchPrivateDungeonEcho(depth);
+		}
 		if (Dungeon.echoPlayMode == EchoPlayMode.RANKED) {
 			return fetchRankedEcho(depth);
 		}
@@ -101,6 +106,27 @@ public final class CompositeEchoLookup implements EchoReplacementDecider.EchoLoo
 			SentryCrashReporting.report(unexpected);
 			return EchoLookupOutcome.error(EchoLookupOutcome.FailureKind.UNKNOWN);
 		}
+	}
+
+	private EchoLookupOutcome fetchPrivateDungeonEcho(int depth) {
+		String id = PrivateDungeonRun.id();
+		if (Strings.isBlank(id) || !EchoOnlineSettings.isConfigured()) {
+			DeviceCompat.log("EchoFetch", "private dungeon depth=" + depth + " UNAVAILABLE");
+			return EchoLookupOutcome.error(EchoLookupOutcome.FailureKind.UNAVAILABLE);
+		}
+		EchoLookupOutcome last = EchoLookupOutcome.error(EchoLookupOutcome.FailureKind.UNKNOWN);
+		for (int attempt = 0; attempt < RANKED_ATTEMPTS; attempt++) {
+			if (attempt > 0) {
+				sleepRetryDelay();
+			}
+			DeviceCompat.log("EchoFetch", "private dungeon attempt " + (attempt + 1)
+					+ "/" + RANKED_ATTEMPTS + " depth=" + depth);
+			last = client.fetchEcho(depth, id);
+			if (!last.isError()) {
+				return last;
+			}
+		}
+		return last;
 	}
 
 	private EchoLookupOutcome fetchRankedEcho(int depth) {

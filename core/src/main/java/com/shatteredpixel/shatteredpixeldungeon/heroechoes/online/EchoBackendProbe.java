@@ -51,6 +51,7 @@ public final class EchoBackendProbe {
 			lastReachable = reachable;
 			if (reachable) {
 				EchoPlayerAuth.validateOrRefreshOnLaunch(client);
+				EchoPlayerAuth.linkPlatformOnLaunch(client);
 			}
 			runOnRenderThread(onComplete);
 		}, "echo-backend-probe").start();

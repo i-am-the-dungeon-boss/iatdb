@@ -1507,7 +1507,11 @@ public class EchoBoss extends Mob implements EchoInspectable {
 		if (echo == null) {
 			return Messages.get(this, "name");
 		}
-		return Echo.resolveUserName(echo.userName, echo.heroClass);
+		String base = Echo.resolveUserName(echo.userName, echo.heroClass);
+		if (Dungeon.echoPlayMode == com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode.PRIVATE_DUNGEON) {
+			return Messages.get(this, "hall_name", base);
+		}
+		return base;
 	}
 
 	@Override

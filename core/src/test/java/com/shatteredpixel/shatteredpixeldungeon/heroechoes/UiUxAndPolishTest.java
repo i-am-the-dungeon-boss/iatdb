@@ -46,6 +46,17 @@ class UiUxAndPolishTest {
 	}
 
 	@Test
+	@DisplayName("a Private Dungeon echo is named Echo of the Challenger")
+	void privateDungeonEchoIsNamedEchoOfChallenger() {
+		Dungeon.echoPlayMode = com.shatteredpixel.shatteredpixeldungeon.heroechoes.EchoPlayMode.PRIVATE_DUNGEON;
+		Echo echo = EchoTestSupport.warriorEchoWithData(5);
+		echo.userName = "PlayerB";
+		EchoBoss boss = EchoTestSupport.createBoss(echo, 5);
+
+		Assertions.assertThat(boss.name()).isEqualTo("Echo of PlayerB");
+	}
+
+	@Test
 	@DisplayName("Boss health bar label renders EchoBoss username")
 	void bossHealthBarLabelRendersEchoUsername() {
 		Echo echo = EchoTestSupport.warriorEchoWithData(5);

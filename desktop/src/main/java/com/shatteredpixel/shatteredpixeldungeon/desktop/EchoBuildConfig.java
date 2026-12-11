@@ -31,8 +31,17 @@ public final class EchoBuildConfig {
 	public static final String ECHO_API_KEY = read("ECHO_API_KEY", "");
 	/** True when this desktop build was packaged with {@code -Pdemo}. */
 	public static final boolean DEMO_PACKAGE = "true".equals(read("DEMO_PACKAGE", "false"));
+	/** Empty when the owner has not set {@code STEAM_APP_ID}. Steam sign-in stays off. */
+	public static final String STEAM_APP_ID = read("STEAM_APP_ID", "");
+	/** Identity passed to {@code GetAuthTicketForWebApi}. Matches the backend default. */
+	public static final String STEAM_AUTH_IDENTITY = identity();
 
 	private EchoBuildConfig() {
+	}
+
+	private static String identity() {
+		String value = read("STEAM_AUTH_IDENTITY", "hero-echoes");
+		return value.isEmpty() ? "hero-echoes" : value;
 	}
 
 	private static String read(String key, String fallback) {

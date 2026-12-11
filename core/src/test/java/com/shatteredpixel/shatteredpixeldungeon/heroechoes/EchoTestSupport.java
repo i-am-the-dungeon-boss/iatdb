@@ -91,6 +91,9 @@ public final class EchoTestSupport {
 		SPDSettings.easyMode(false);
 		EchoOnlineSettings.resetForTests();
 		EchoPlayerSession.resetForTests();
+		com.shatteredpixel.shatteredpixeldungeon.heroechoes.online.PlatformAccounts.resetForTests();
+		com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.SummonsInbox.resetForTests();
+		com.shatteredpixel.shatteredpixeldungeon.heroechoes.privatedungeon.PrivateDungeonRun.resetForTests();
 		CompositeEchoLookup.resetForTests();
 		// Clear RNG stack so push/pop from one test cannot leak into the next,
 		// then seed so combat accuracy is order-independent.
